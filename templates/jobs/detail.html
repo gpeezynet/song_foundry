@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ job.summary.title }} | Song Foundry{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Job Detail</p>
+    <h1>{{ job.summary.title }}</h1>
+    <p class="lede">{{ job.summary.job_id }} · {{ job.summary.artist_id }}</p>
+  </div>
+  <div class="button-row">
+    <a class="button button-muted" href="{{ job.folder_uri }}">Open Folder</a>
+    <a class="button button-muted" href="{{ url_for('job_codex_packet', job_id=job.summary.job_id) }}">Export Codex Packet</a>
+    <a class="button" href="{{ url_for('compare', left=job.summary.job_id) }}">Compare</a>
+  </div>
+</section>
+
+<section class="detail-grid">
+  {% include "partials/job_sidebar.html" %}
+
+  <section class="content-stack">
+    <article class="panel">
+      <p class="lede">
+        Each artifact below represents one stage in the song's creative loop. Preserve prior versions; revise forward instead of overwriting.
+      </p>
+    </article>
+
+    {% for file in job.files %}
+      {% include "partials/file_editor.html" %}
+    {% endfor %}
+  </section>
+</section>
+{% endblock %}

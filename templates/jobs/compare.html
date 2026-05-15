@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Compare Jobs | Song Foundry{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Comparison</p>
+    <h1>Compare Jobs</h1>
+    <p class="lede">Set two jobs side by side to compare score, continuity, strongest lines, and final prompt framing.</p>
+  </div>
+</section>
+
+<form class="panel compare-picker" method="get" action="{{ url_for('compare') }}">
+  <label>
+    <span>Left Job</span>
+    <select name="left">
+      <option value="">Select a job</option>
+      {% for summary in jobs %}
+        <option value="{{ summary.job_id }}" {% if left_id == summary.job_id %}selected{% endif %}>{{ summary.job_id }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>
+    <span>Right Job</span>
+    <select name="right">
+      <option value="">Select a job</option>
+      {% for summary in jobs %}
+        <option value="{{ summary.job_id }}" {% if right_id == summary.job_id %}selected{% endif %}>{{ summary.job_id }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="button" type="submit">Compare</button>
+</form>
+
+{% if comparison %}
+  <section class="grid compare-grid" id="compare-result">
+    {% for side in ['left', 'right'] %}
+      {% set pane = comparison[side] %}
+      <article class="panel">
+        <div class="panel-header">
+          <h2>{{ pane['summary'].title }}</h2>
+        </div>
+        {% set summary = pane['summary'] %}
+        {% set critique = summary.critique %}
+        {% include "partials/score_badge.html" %}
+        <p>Continuity: {{ summary.continuity_status or "pending" }}</p>
+        {% set stage_status = summary.stage_status %}
+        {% include "partials/stage_list.html" %}
+        {% include "partials/critique_panel.html" %}
+        {% for file in pane['files'] if file.name == 'final_prompt.md' %}
+          <article class="subcard">
+            <h3>Final Prompt</h3>
+            <div class="rendered-markdown">{{ file.html|safe }}</div>
+          </article>
+        {% endfor %}
+      </article>
+    {% endfor %}
+  </section>
+{% endif %}
+{% endblock %}

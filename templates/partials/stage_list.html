@@ -1,0 +1,25 @@
+<div class="stage-progress">
+  {% set ns = namespace(found_current=false) %}
+  {% for stage, ok in stage_status.items() %}
+    {% if not loop.first %}
+      <div class="stage-connector {{ 'done' if ok else 'pending' }}"></div>
+    {% endif %}
+    {% if ok %}
+      <div class="stage-node ok">
+        <div class="stage-dot"></div>
+        <span class="stage-label">{{ stage }}</span>
+      </div>
+    {% elif not ns.found_current %}
+      {% set ns.found_current = true %}
+      <div class="stage-node current">
+        <div class="stage-dot"></div>
+        <span class="stage-label">{{ stage }}</span>
+      </div>
+    {% else %}
+      <div class="stage-node missing">
+        <div class="stage-dot"></div>
+        <span class="stage-label">{{ stage }}</span>
+      </div>
+    {% endif %}
+  {% endfor %}
+</div>

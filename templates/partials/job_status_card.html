@@ -1,0 +1,19 @@
+<article class="job-card">
+  <div class="job-card-header">
+    <div style="display:flex;gap:0.5rem;align-items:flex-start">
+      <input type="checkbox" class="batch-check" value="{{ summary.job_id }}" aria-label="Select {{ summary.job_id }}">
+      <div>
+        <a class="job-title" href="{{ url_for('job_detail', job_id=summary.job_id) }}">{{ summary.title }}</a>
+        <p class="job-meta">{{ summary.artist_id }} · {{ summary.job_id }}</p>
+      </div>
+    </div>
+    {% set critique = summary.critique %}
+    {% include "partials/score_badge.html" %}
+  </div>
+  {% set stage_status = summary.stage_status %}
+  {% include "partials/stage_list.html" %}
+  <div class="meta-row">
+    <span>Continuity: {{ summary.continuity_status or "pending" }}</span>
+    <span class="tag">{{ summary.candidate_label }}</span>
+  </div>
+</article>

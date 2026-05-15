@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Song Foundry{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Control Surface</p>
+    <h1>Dashboard</h1>
+    <p class="lede">Recent jobs, critique pressure, salvage queue, and artist-level throughput without leaving the repo.</p>
+  </div>
+  <div class="button-row">
+    <a class="button" href="{{ url_for('new_job') }}">New Job</a>
+    <a class="button button-muted" href="{{ url_for('compare') }}">Compare Jobs</a>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>What Song Foundry Does</h2>
+  </div>
+  <p class="lede">
+    Song Foundry is a file-first creative workflow for developing AI-assisted songs through structured stages:
+    request, brief, hook lab, draft, critique, drift check, producer notes, final prompt, render review, and revision.
+  </p>
+</section>
+
+<section class="grid dashboard-grid" style="margin: 1rem 0;">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>How the Loop Works</h2>
+    </div>
+    <div class="button-row" aria-label="Song Foundry creative workflow sequence">
+      <span class="tag">Idea</span>
+      <span class="meta">-&gt;</span>
+      <span class="tag">Brief</span>
+      <span class="meta">-&gt;</span>
+      <span class="tag">Hook Lab</span>
+      <span class="meta">-&gt;</span>
+      <span class="tag">Draft</span>
+      <span class="meta">-&gt;</span>
+      <span class="tag">Critique</span>
+      <span class="meta">-&gt;</span>
+      <span class="tag">Drift Check</span>
+      <span class="meta">-&gt;</span>
+      <span class="tag">Producer Notes</span>
+      <span class="meta">-&gt;</span>
+      <span class="tag">Final Prompt</span>
+      <span class="meta">-&gt;</span>
+      <span class="tag">Render Review</span>
+      <span class="meta">-&gt;</span>
+      <span class="tag">Revision/Vault</span>
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Demo Path</h2>
+    </div>
+    <ol class="plain-list">
+      <li><a href="{{ url_for('new_job') }}">Create a new job</a></li>
+      <li>Run full pass</li>
+      <li>Review lyric draft</li>
+      <li>Review critique</li>
+      <li>Export final package</li>
+      <li>Export Codex packet</li>
+    </ol>
+  </article>
+</section>
+
+<section class="grid metrics-grid">
+  <article class="metric-card">
+    <span class="metric-label">Jobs</span>
+    <strong class="metric-value">{{ all_jobs|length }}</strong>
+  </article>
+  <article class="metric-card">
+    <span class="metric-label">Flagships</span>
+    <strong class="metric-value">{{ all_jobs|selectattr('candidate_label', 'equalto', 'flagship')|list|length }}</strong>
+  </article>
+  <article class="metric-card">
+    <span class="metric-label">Need Salvage</span>
+    <strong class="metric-value">{{ rejected|length }}</strong>
+  </article>
+  <article class="metric-card">
+    <span class="metric-label">Artists</span>
+    <strong class="metric-value">{{ artists|length }}</strong>
+  </article>
+</section>
+
+<section class="grid dashboard-grid">
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Recent Jobs</h2>
+    </div>
+    <div class="card-stack">
+      {% for summary in jobs %}
+        {% include "partials/job_status_card.html" %}
+      {% else %}
+        <p class="empty">No jobs yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Best Candidates</h2>
+    </div>
+    <div class="list-grid">
+      {% for summary in ranked %}
+        <a class="list-row" href="{{ url_for('job_detail', job_id=summary.job_id) }}">
+          <span>{{ summary.title }}</span>
+          {% set critique = summary.critique %}
+          {% include "partials/score_badge.html" %}
+        </a>
+      {% else %}
+        <p class="empty">No scored jobs yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Rejected / Salvage Queue</h2>
+    </div>
+    <div class="list-grid">
+      {% for summary in rejected %}
+        <a class="list-row" href="{{ url_for('job_detail', job_id=summary.job_id) }}">
+          <span>{{ summary.job_id }}</span>
+          <span class="tag">{{ summary.candidate_label }}</span>
+        </a>
+      {% else %}
+        <p class="empty">Nothing in salvage queue right now.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Artist Breakdown</h2>
+    </div>
+    <div class="card-stack">
+      {% for artist in artists %}
+        <article class="subcard">
+          <div class="subcard-header">
+            <a href="{{ url_for('artist_detail', artist_id=artist.artist_id) }}">{{ artist.display_name }}</a>
+            <span class="tag">{{ artist.job_count }} jobs</span>
+          </div>
+          <p>{{ artist.manifest_excerpt }}</p>
+          <div class="meta-row">
+            <span>Avg score: {{ "%.1f"|format(artist.average_score) if artist.average_score is not none else "n/a" }}</span>
+            <span>Vault fragments: {{ artist.vault_counts.values()|sum }}</span>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<form id="batch-form" method="post" action="{{ url_for('job_batch') }}">
+  <div id="batch-bar" class="batch-bar">
+    <span class="batch-count"><span id="batch-count">0</span> selected</span>
+    <div id="batch-ids"></div>
+    <button class="button button-muted" type="submit" name="batch_action" value="validate">Validate All</button>
+    <button class="button button-muted" type="submit" name="batch_action" value="run_pass">Run Full Pass</button>
+    <button class="button button-muted" type="submit" name="batch_action" value="salvage">Salvage All</button>
+  </div>
+</form>
+{% endblock %}

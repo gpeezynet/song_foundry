@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Artists | Song Foundry{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Artists</p>
+    <h1>Artist Lanes</h1>
+    <p class="lede">Manifest, voice, sonic lane, banned moves, and vault totals for each foundry persona.</p>
+  </div>
+</section>
+
+<section class="grid artist-grid">
+  {% for artist in artists %}
+    <article class="panel">
+      <div class="panel-header">
+        <h2><a href="{{ url_for('artist_detail', artist_id=artist.artist_id) }}">{{ artist.display_name }}</a></h2>
+        <span class="tag">{{ artist.job_count }} jobs</span>
+      </div>
+      <p>{{ artist.manifest_excerpt }}</p>
+      <div class="meta-row">
+        <span>Avg score: {{ "%.1f"|format(artist.average_score) if artist.average_score is not none else "n/a" }}</span>
+        <span>Vault items: {{ artist.vault_counts.values()|sum }}</span>
+      </div>
+    </article>
+  {% endfor %}
+</section>
+{% endblock %}

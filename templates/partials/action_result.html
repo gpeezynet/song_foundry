@@ -1,0 +1,13 @@
+<section class="panel {% if tone == 'error' %}panel-error{% endif %}" id="job-action-result">
+  <div class="panel-header">
+    <h2>Action Result</h2>
+  </div>
+  <p class="action-message">{{ message }}</p>
+  <ul class="plain-list">
+    {% for detail in details %}
+      <li>{{ detail }}</li>
+    {% endfor %}
+  </ul>
+  {% set stage_status = job.summary.stage_status %}
+  {% include "partials/stage_list.html" %}
+</section>

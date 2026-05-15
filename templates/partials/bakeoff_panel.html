@@ -1,0 +1,44 @@
+<article class="panel">
+  <div class="panel-header">
+    <h2>Bakeoff</h2>
+    <span class="tag">{{ job.bakeoff["winner_label"] if job.bakeoff else "pending" }}</span>
+  </div>
+  {% if job.bakeoff %}
+    <p>{{ job.bakeoff["why"] }}</p>
+
+    <article class="subcard">
+      <div class="subcard-header">
+        <h3>Weighted Totals</h3>
+      </div>
+      <ul class="plain-list">
+        {% for candidate_id, total in job.bakeoff["candidate_totals"].items() %}
+          <li>draft_{{ candidate_id }}.md: {{ total }}/135</li>
+        {% endfor %}
+      </ul>
+    </article>
+
+    <article class="subcard">
+      <div class="subcard-header">
+        <h3>Salvage From Losers</h3>
+      </div>
+      <ul class="plain-list">
+        {% for line in job.bakeoff["salvage_lines"] %}
+          <li>{{ line }}</li>
+        {% endfor %}
+      </ul>
+    </article>
+
+    <article class="subcard">
+      <div class="subcard-header">
+        <h3>Revision Instructions</h3>
+      </div>
+      <ul class="plain-list">
+        {% for item in job.bakeoff["revision_instructions"] %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </article>
+  {% else %}
+    <p class="empty">No bakeoff files found for this job.</p>
+  {% endif %}
+</article>

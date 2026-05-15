@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Analytics | Song Foundry{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Insights</p>
+    <h1>Analytics</h1>
+    <p class="lede">Score distributions, artist performance, producer archetype effectiveness, and pipeline health.</p>
+  </div>
+</section>
+
+<section class="grid metrics-grid">
+  <article class="metric-card">
+    <span class="metric-label">Total Jobs</span>
+    <strong class="metric-value">{{ stats.total_jobs }}</strong>
+  </article>
+  <article class="metric-card">
+    <span class="metric-label">Avg Score</span>
+    <strong class="metric-value">{{ "%.1f"|format(stats.avg_score) if stats.avg_score is not none else "n/a" }}</strong>
+  </article>
+  <article class="metric-card">
+    <span class="metric-label">Completion Rate</span>
+    <strong class="metric-value">{{ "%.0f"|format(stats.completion_rate) }}%</strong>
+  </article>
+  <article class="metric-card">
+    <span class="metric-label">Flagship Rate</span>
+    <strong class="metric-value">{{ "%.0f"|format(stats.flagship_rate) }}%</strong>
+  </article>
+</section>
+
+<section class="grid compare-grid">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Score Distribution</h2>
+    </div>
+    <div class="chart-bar-group">
+      {% for bucket, count in stats.score_distribution.items() %}
+        <div class="chart-row">
+          <span class="chart-label">{{ bucket }}</span>
+          <div class="chart-track">
+            <div class="chart-bar" style="width: {{ (count / stats.max_bucket * 100) if stats.max_bucket else 0 }}%"></div>
+          </div>
+          <span class="chart-value">{{ count }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Score by Artist</h2>
+    </div>
+    <div class="chart-bar-group">
+      {% for artist_id, avg in stats.score_by_artist.items() %}
+        <div class="chart-row">
+          <span class="chart-label">{{ artist_id }}</span>
+          <div class="chart-track">
+            <div class="chart-bar" style="width: {{ (avg / 35 * 100) }}%"></div>
+          </div>
+          <span class="chart-value">{{ "%.1f"|format(avg) }}/35</span>
+        </div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Producer Archetype Effectiveness</h2>
+    </div>
+    <div class="chart-bar-group">
+      {% for archetype, avg in stats.producer_effectiveness.items() %}
+        <div class="chart-row">
+          <span class="chart-label">{{ archetype }}</span>
+          <div class="chart-track">
+            <div class="chart-bar" style="width: {{ (avg / 35 * 100) }}%"></div>
+          </div>
+          <span class="chart-value">{{ "%.1f"|format(avg) }}/35</span>
+        </div>
+      {% endfor %}
+      {% if not stats.producer_effectiveness %}
+        <p class="empty">No producer archetype data yet.</p>
+      {% endif %}
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Most Common Failure Stage</h2>
+    </div>
+    <div class="chart-bar-group">
+      {% for stage, count in stats.failure_stages.items() %}
+        <div class="chart-row">
+          <span class="chart-label">{{ stage }}</span>
+          <div class="chart-track">
+            <div class="chart-bar" style="width: {{ (count / stats.max_failure * 100) if stats.max_failure else 0 }}%"></div>
+          </div>
+          <span class="chart-value">{{ count }}</span>
+        </div>
+      {% endfor %}
+      {% if not stats.failure_stages %}
+        <p class="empty">No failures recorded.</p>
+      {% endif %}
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Label Breakdown</h2>
+    </div>
+    <div class="chart-bar-group">
+      {% for label, count in stats.label_counts.items() %}
+        <div class="chart-row">
+          <span class="chart-label">{{ label }}</span>
+          <div class="chart-track">
+            <div class="chart-bar" style="width: {{ (count / stats.max_label * 100) if stats.max_label else 0 }}%"></div>
+          </div>
+          <span class="chart-value">{{ count }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ artist.display_name }} | Song Foundry{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Artist Detail</p>
+    <h1>{{ artist.display_name }}</h1>
+    <p class="lede">Identity documents, associated jobs, and vault fragments for this lane.</p>
+  </div>
+</section>
+
+<section class="detail-grid">
+  <aside class="sidebar">
+    <article class="panel">
+      <div class="panel-header">
+        <h2>Associated Jobs</h2>
+      </div>
+      <div class="card-stack">
+        {% for summary in artist.jobs %}
+          {% include "partials/job_status_card.html" %}
+        {% else %}
+          <p class="empty">No jobs yet for this artist.</p>
+        {% endfor %}
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <h2>Vault Entries</h2>
+      </div>
+      <div class="card-stack">
+        {% for entry in artist.vault_entries %}
+          <article class="subcard">
+            <div class="subcard-header">
+              <span>{{ entry["heading"] }}</span>
+              <span class="tag">{{ entry["source_job"] }}</span>
+            </div>
+            <ul class="plain-list">
+              {% for item in entry["items"] %}
+                <li>{{ item }}</li>
+              {% endfor %}
+            </ul>
+          </article>
+        {% else %}
+          <p class="empty">Vault is empty.</p>
+        {% endfor %}
+      </div>
+    </article>
+  </aside>
+
+  <section class="content-stack">
+    {% for doc in artist.docs %}
+      <article class="file-panel">
+        <div class="file-panel-header">
+          <h3>{{ doc.name }}</h3>
+        </div>
+        <div class="rendered-markdown">{{ doc.content|markdown|safe }}</div>
+      </article>
+    {% endfor %}
+  </section>
+</section>
+{% endblock %}

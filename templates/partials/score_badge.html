@@ -1,0 +1,5 @@
+{% if critique and critique.score is not none %}
+  <span class="score-badge">{{ critique.score }}/35</span>
+{% else %}
+  <span class="score-badge score-badge-muted">unscored</span>
+{% endif %}

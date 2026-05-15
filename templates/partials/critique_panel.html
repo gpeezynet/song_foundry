@@ -1,0 +1,18 @@
+<article class="subcard">
+  <div class="subcard-header">
+    <h3>Critique Snapshot</h3>
+    {% set critique = summary.critique %}
+    {% include "partials/score_badge.html" %}
+  </div>
+  {% if summary.critique %}
+    <p>Decision: {{ summary.critique.decision }}</p>
+    <p>Strongest lines:</p>
+    <ul class="plain-list">
+      {% for line in summary.critique.strongest_lines %}
+        <li>{{ line }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty">No critique file yet.</p>
+  {% endif %}
+</article>

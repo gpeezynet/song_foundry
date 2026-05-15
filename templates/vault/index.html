@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Vault | Song Foundry{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Vault</p>
+    <h1>Salvage Browser</h1>
+    <p class="lede">Search recovered titles, hooks, lines, images, and salvage notes across artist vault files.</p>
+  </div>
+</section>
+
+<form class="panel compare-picker" method="get" action="{{ url_for('vault') }}">
+  <label>
+    <span>Artist</span>
+    <select name="artist">
+      <option value="">All artists</option>
+      {% for artist in artists %}
+        <option value="{{ artist.artist_id }}" {% if artist_filter == artist.artist_id %}selected{% endif %}>{{ artist.display_name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>
+    <span>Vault Type</span>
+    <select name="type">
+      <option value="">All types</option>
+      {% for vault_type in vault_types %}
+        <option value="{{ vault_type }}" {% if type_filter == vault_type %}selected{% endif %}>{{ vault_type }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>
+    <span>Search</span>
+    <input type="text" name="q" value="{{ query }}" placeholder="phrase, hook, image, line">
+  </label>
+  <button class="button" type="submit">Filter</button>
+</form>
+
+<section class="grid vault-grid">
+  {% for entry in entries %}
+    <article class="panel">
+      <div class="panel-header">
+        <h2>{{ title_case_slug(entry["type"]) }}</h2>
+        <span class="tag">{{ entry["source_job"] }}</span>
+      </div>
+      <p class="meta">{{ entry["artist_id"] }}</p>
+      <ul class="plain-list">
+        {% for item in entry["items"] %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </article>
+  {% else %}
+    <p class="empty">No vault entries matched the current filters.</p>
+  {% endfor %}
+</section>
+{% endblock %}

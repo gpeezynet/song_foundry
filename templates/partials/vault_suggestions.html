@@ -1,0 +1,17 @@
+<div class="vault-suggest-panel panel">
+  <div class="panel-header">
+    <h3>Vault Fragments</h3>
+    <button class="button button-muted vault-suggest-close" type="button" onclick="this.closest('.vault-suggest-panel').remove()">&times;</button>
+  </div>
+  {% for entry in entries %}
+    <div class="vault-suggest-group">
+      <span class="tag">{{ entry.type }}</span>
+      <span class="vault-suggest-artist">{{ entry.artist_id }}</span>
+      <ul class="vault-suggest-items">
+        {% for item in entry.items[:3] %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endfor %}
+</div>

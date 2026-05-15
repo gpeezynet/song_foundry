@@ -1,0 +1,21 @@
+<article class="file-panel" id="file-panel-{{ file.name|safe_id }}">
+  <div class="file-panel-header">
+    <h3>{{ file.name }}</h3>
+    <span class="tag">markdown</span>
+  </div>
+  <div class="rendered-markdown">{{ file.html|safe }}</div>
+  <details class="editor-shell">
+    <summary>Edit file</summary>
+    <form
+      class="editor-form"
+      hx-post="{{ url_for('save_job_file_route', job_id=job_id, filename=file.name) }}"
+      hx-target="#file-panel-{{ file.name|safe_id }}"
+      hx-swap="outerHTML"
+    >
+      <textarea name="content" class="editor-textarea" data-autosize>{{ file.content }}</textarea>
+      <div class="button-row">
+        <button class="button" type="submit">Save</button>
+      </div>
+    </form>
+  </details>
+</article>

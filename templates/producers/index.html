@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Producers | Song Foundry{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Producer Archetypes</p>
+    <h1>Production Lanes</h1>
+    <p class="lede">Manage reusable production behaviors without letting them rewrite lyric identity.</p>
+  </div>
+</section>
+
+<section class="grid producer-grid">
+  {% for producer in producers %}
+    <article class="file-panel">
+      <div class="file-panel-header">
+        <h2>{{ producer.name }}</h2>
+        <span class="tag">{{ producer.id }}</span>
+      </div>
+      <div class="rendered-markdown">{{ producer.content|markdown|safe }}</div>
+    </article>
+  {% endfor %}
+</section>
+{% endblock %}

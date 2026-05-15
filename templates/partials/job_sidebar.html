@@ -1,0 +1,70 @@
+<aside class="sidebar" id="job-sidebar" hx-get="{{ url_for('job_sidebar', job_id=job.summary.job_id) }}" hx-trigger="jobUpdated from:body" hx-swap="outerHTML">
+    <article class="panel">
+      <div class="panel-header">
+        <h2>Status</h2>
+      </div>
+      {% set critique = job.summary.critique %}
+      {% include "partials/score_badge.html" %}
+      {% set stage_status = job.summary.stage_status %}
+      {% include "partials/stage_list.html" %}
+      <div class="meta-stack">
+        <span>Continuity: {{ job.summary.continuity_status or "pending" }}</span>
+        <span>Candidate Label: {{ job.summary.candidate_label }}</span>
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <h2>Actions</h2>
+      </div>
+      <div class="action-grid">
+        <form hx-post="{{ url_for('job_validate', job_id=job.summary.job_id) }}" hx-target="#job-action-result" hx-swap="outerHTML">
+          <button class="button" type="submit" data-tooltip="Check all required files exist and have correct headings">Validate</button>
+        </form>
+        <form hx-post="{{ url_for('job_compile', job_id=job.summary.job_id) }}" hx-target="#job-action-result" hx-swap="outerHTML">
+          <button class="button" type="submit" data-confirm="Compile the final package from current files?" data-tooltip="Assemble final prompt and package artifact">Compile Package</button>
+        </form>
+        <form hx-post="{{ url_for('job_salvage', job_id=job.summary.job_id) }}" hx-target="#job-action-result" hx-swap="outerHTML">
+          <button class="button" type="submit" data-confirm="Salvage this job? Reusable fragments will be written to the artist vault." data-tooltip="Extract reusable lines, hooks, and images to the vault">Salvage</button>
+        </form>
+        <form hx-post="{{ url_for('job_run_pass', job_id=job.summary.job_id) }}" hx-target="#job-action-result" hx-swap="outerHTML">
+          <input type="hidden" name="from_stage" value="brief">
+          <input type="hidden" name="to_stage" value="package">
+          <button class="button button-muted" type="submit" data-confirm="Run the full pipeline from brief through package? This may overwrite existing stage outputs." data-tooltip="Execute all stages: brief, hooks, lyrics, producer, critique, continuity, package">Run Full Pass</button>
+        </form>
+        <form hx-post="{{ url_for('job_rerun_critique', job_id=job.summary.job_id) }}" hx-target="#job-action-result" hx-swap="outerHTML">
+          <button class="button button-muted" type="submit" data-tooltip="Re-score the current lyric draft against the rubric">Rerun Critique</button>
+        </form>
+        <form hx-post="{{ url_for('job_rerun_continuity', job_id=job.summary.job_id) }}" hx-target="#job-action-result" hx-swap="outerHTML">
+          <button class="button button-muted" type="submit" data-tooltip="Re-check artist identity fit on the current draft">Rerun Continuity</button>
+        </form>
+        <form hx-post="{{ url_for('job_revise', job_id=job.summary.job_id) }}" hx-target="#job-action-result" hx-swap="outerHTML">
+          <button class="button button-muted" type="submit" data-confirm="Revise the lyric draft based on the latest critique? A new version will be created." data-tooltip="Replace weak lines from critique with image-grounded alternatives">Revise From Critique</button>
+        </form>
+      </div>
+      <div class="button-row" style="margin-top: 0.75rem">
+        <a class="button button-muted" href="{{ url_for('job_export', job_id=job.summary.job_id, fmt='txt') }}" data-tooltip="Download lyrics + notes as plain text for DAW pasting">Export .txt</a>
+        <a class="button button-muted" href="{{ url_for('job_export', job_id=job.summary.job_id, fmt='html') }}" data-tooltip="Download as self-contained HTML with dark theme">Export .html</a>
+      </div>
+      <div class="template-save-row" style="margin-top: 0.75rem">
+        <form hx-post="{{ url_for('job_save_template', job_id=job.summary.job_id) }}" hx-target="#job-action-result" hx-swap="outerHTML" style="display:flex;gap:0.5rem;align-items:center">
+          <input type="text" name="template_name" placeholder="Template name…" class="input-sm" required>
+          <button class="button button-muted" type="submit" data-tooltip="Save this job's config as a reusable template for new jobs">Save Template</button>
+        </form>
+      </div>
+    </article>
+
+    <div id="job-action-result" class="panel">
+      <div class="panel-header">
+        <h2>Action Result</h2>
+      </div>
+      <p class="empty">No action run yet in this session.</p>
+    </div>
+
+    {% set summary = job.summary %}
+    {% include "partials/critique_panel.html" %}
+    {% include "partials/bakeoff_panel.html" %}
+
+    {% set activity_log = job.activity_log %}
+    {% include "partials/activity_log.html" %}
+  </aside>

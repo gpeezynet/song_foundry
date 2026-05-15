@@ -1,0 +1,17 @@
+<article class="panel">
+  <div class="panel-header">
+    <h2>Activity Log</h2>
+  </div>
+  {% if activity_log %}
+    <div class="activity-log">
+      {% for entry in activity_log %}
+        <div class="log-entry">
+          <span class="log-time">{{ entry.time }}</span>
+          <span class="log-action"><strong>{{ entry.stage }}</strong> — {{ entry.action }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">No activity recorded yet.</p>
+  {% endif %}
+</article>

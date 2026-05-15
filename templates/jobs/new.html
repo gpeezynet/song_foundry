@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}New Job | Song Foundry{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div>
+    <p class="eyebrow">Wizard</p>
+    <h1>New Job</h1>
+    <p class="lede">Create a job scaffold only, create and run the brief, or push the job through a full local foundry pass.</p>
+  </div>
+</section>
+
+<form class="panel form-panel" method="post" action="{{ url_for('create_job_route') }}">
+  {% if templates %}
+  <div class="template-bar">
+    <label>
+      <span data-tooltip="Pre-fill the form from a saved job template">Load Template</span>
+      <select id="template-select">
+        <option value="">— none —</option>
+        {% for tpl in templates %}
+          <option value="{{ tpl.id }}">{{ tpl.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+  {% endif %}
+  <div class="form-grid">
+    <label>
+      <span data-tooltip="Which artist identity governs this song's voice, diction, and banned moves">Artist</span>
+      <select name="artist">
+        {% for artist in artists %}
+          <option value="{{ artist.artist_id }}">{{ artist.display_name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      <span data-tooltip="Working title or phrase seed — the hooks stage may evolve this">Song Title Seed</span>
+      <input type="text" name="title_seed" placeholder="Where Mercy Was">
+    </label>
+    <label>
+      <span data-tooltip="Genre or emotional category: haunted return song, pressure-release anthem, etc.">Song Type</span>
+      <input type="text" name="song_type" placeholder="haunted return song">
+    </label>
+    <label>
+      <span data-tooltip="The feeling you want the listener to land on by the end">Emotional Target</span>
+      <input type="text" name="emotional_target" placeholder="withheld grief, desire, pressure">
+    </label>
+    <label>
+      <span data-tooltip="Where the narrator stands: inside the scene, looking back, confessional, etc.">Posture</span>
+      <input type="text" name="posture" placeholder="inside the scene, no summary speech">
+    </label>
+    <label>
+      <span data-tooltip="Override the artist's default sonic lane if this song needs a different sound">Sonic Lane Override</span>
+      <input type="text" name="sonic_lane_override" placeholder="dark alternative rock / horror blues">
+    </label>
+    <label>
+      <span data-tooltip="Controls arrangement restraint, sonic behavior, and release logic">Producer Archetype</span>
+      <select name="producer_archetype">
+        {% for producer in producer_archetypes %}
+          <option value="{{ producer.id }}">{{ producer.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <label class="full-width">
+    <span>Request Text</span>
+    <textarea name="request_text" class="editor-textarea tall" data-autosize placeholder="Drop the raw idea, room details, pressure, release, and any banned moves here."
+      hx-get="{{ url_for('api_vault_suggestions') }}"
+      hx-trigger="keyup changed delay:500ms"
+      hx-target="#vault-suggestions"
+      hx-swap="innerHTML"
+      hx-params="none"
+      hx-vals="js:{q: this.value}"></textarea>
+  </label>
+
+  <div id="vault-suggestions" class="vault-suggestions"></div>
+
+  <div class="button-row">
+    <button class="button" type="submit" name="action_mode" value="create">Create Job</button>
+    <button class="button button-muted" type="submit" name="action_mode" value="brief">Create + Run Brief</button>
+    <button class="button button-muted" type="submit" name="action_mode" value="full">Create + Run Full Pass</button>
+  </div>
+</form>
+{% endblock %}
